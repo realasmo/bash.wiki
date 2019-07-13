@@ -28,7 +28,70 @@
 ```
  - all available RAID controllers, within on each controller: 
  - all available Arrays (VDs)
- - Enclosures / physical drives
- - on hardware RAID configurations with disk drives in JBOD mode and software RAID on top of it, the plugin will 
-additionally check health of all software RAID arrays
+ - enclosures / physical drives
+ - health check of both RAID types on setups with software RAID on top of hardware RAID (JBOD drives) 
+ - individual (non-RAID) disk drives
 ```
+
+
+### Requirements
+
+```
+ - for hardware RAID, the CLI RAID tool is required in order to communicate with the controller
+   ( for LSI it will be storcli64, for 3ware - tw_cli, etc.)
+ - for Adaptec cards the 'compat-libstdc++' package must be installed as the CLI tool is dynamically linked
+ - pcre2grep tool (from pcre.org) for SMART regular expressions
+ - smartmontools for some health checks
+```
+
+
+### Usage
+#### # ./check-storage <show_error_counters>
+
+- Example output:
+hardware and software setup:
+
+```
+# ./check-storage show_error_counters
+[Areca]::CTL: 1: Health: OK (0);;RS: PassThroughDisk: Health: OK (State: Normal, size/disks: 1000.2GB/1);;RS: PassThroughDisk:
+ Health: OK (State: Normal, size/disks: 1000.2GB/1);;RS: PassThroughDisk: Health: OK (State: Normal, size/disks: 1000.2GB/1)
+;;RS: PassThroughDisk: Health: OK (State: Normal, size/disks: 1000.2GB/1);;VS: WD1002FAEX-00Z3A: Health: OK (State: Normal,
+level/size JBOD/1000.2GB);;VS: WD1002FAEX-00Z3A: Health: OK (State: Normal, level/size JBOD/1000.2GB);;VS: WD1002FAEX-00Y9A:
+ Health: OK (State: Normal, level/size JBOD/1000.2GB);;VS: WD1002FAEX-00Y9A: Health: OK (State: Normal, level/size JBOD/1000.2GB)
+;;drv: Enclosure#1 Slot#1 - OK (ERR count/State: 0/NORMAL);drv: Enclosure#1 Slot#2 - OK (ERR count/State: 0/NORMAL);
+drv: Enclosure#1 Slot#3 - OK (ERR count/State: 0/NORMAL);drv: Enclosure#1 Slot#4 - OK (ERR count/State: 0/NORMAL);
+[SWR]::Array:md128:Health: OK (state/failed_dev/removed_dev: clean/0/0);Array:md126:Health: OK (state/failed_dev/removed_dev:
+ clean/0/0);Array:md127:Health: OK (state/failed_dev/removed_dev: clean/0/0);drv:/dev/sda:Health: OK (realloc: 0);
+drv:/dev/sdb:Health: OK(realloc: 0);drv:/dev/sdc:Health: OK (realloc: 0);drv:/dev/sdd:Health: OK (realloc: 0);
+nagios_status: 0, hw_error_count: 0, sw_error_count: 0, all_errors: 0
+```
+
+- software RAID only:
+
+```
+# ./check-storage
+[SWR]::Array:md127:Health: OK (state/failed_dev/removed_dev: active/0/0);drv:/dev/sda:Health: OK (realloc: 0);
+drv:/dev/sdb:Health: OK (realloc: 0);
+```
+
+
+### Configuration
+
+. hardware RAID CLI tools require root user, therefore for the plugin to work correctly, it's recommended to add new line in /etc/sudoers (assuming it will be executed by `nagios` user):
+
+ nagios ALL=NOPASSWD: /usr/lib64/nagios/plugins/check_raid
+
+. download and place the RAID CLI tool inside /opt directory, with absolute path as below:
+
+  LSI       /opt/storcli64
+  Areca     /opt/areca_cli
+  3ware     /opt/tw_cli.x86_64
+  Adaptec   /opt/arcconf-7.31.x64
+
+. Don't forget to install smartmoontools
+
+. Add new plugin definition to nrpe.cfg (adjust if needed) & define new command in Nagios server, _please refer to nagios docs if unsure_
+  `command[check_storage]=/usr/bin/sudo /usr/lib64/nagios/plugins/check_storage`
+
+
+### Please report bugs if you happen to find any. *Happy monitoring!*
