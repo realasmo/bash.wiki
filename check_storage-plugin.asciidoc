@@ -94,7 +94,7 @@ drv:/dev/sdb:Health: OK (realloc: 0);
 
   
 
-  `command[check_storage]=/usr/bin/sudo /usr/lib64/nagios/plugins/check_storage`
+  command[check_storage]=/usr/bin/sudo /usr/lib64/nagios/plugins/check_storage
 
 
 ### Please report bugs if you happen to find any. *Happy monitoring!*
