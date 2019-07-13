@@ -90,7 +90,10 @@ drv:/dev/sdb:Health: OK (realloc: 0);
 
 . Don't forget to install smartmoontools
 
-. Add new plugin definition to nrpe.cfg (adjust if needed) & define new command in Nagios server, _please refer to nagios docs if unsure_
+. Add new plugin definition to nrpe.cfg (adjust if needed) & define new check command in Nagios server.
+
+  
+
   `command[check_storage]=/usr/bin/sudo /usr/lib64/nagios/plugins/check_storage`
 
 
