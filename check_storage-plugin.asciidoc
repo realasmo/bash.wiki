@@ -1,0 +1,34 @@
+## Fully-featured storage monitoring plugin for Nagios.
+
+### This plugin supports:
+
+
+##### - Hardware RAID controllers:
+```
+  - LSI
+  - 3ware
+  - Areca
+  - Adaptec
+```
+
+##### - Software RAID arrays
+
+##### - Standalone HDD/SSD
+
+##### - Auto-detection of:
+
+```
+  - supported hardware RAID models
+  - software RAID arrays
+  - non-RAID drives
+```
+
+###### - this plugin reports health status of:
+
+```
+ - all available RAID controllers, within on each controller: 
+ - all available Arrays (VDs)
+ - Enclosures / physical drives
+ - on hardware RAID configurations with disk drives in JBOD mode and software RAID on top of it, the plugin will 
+additionally check health of all software RAID arrays
+```
